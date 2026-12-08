@@ -1,0 +1,184 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Segoe UI", "Noto Sans", system-ui, sans-serif;
+  --color-ink: #15334b;
+  --color-muted: #4b6173;
+  --color-brand: #075b8e;
+  --color-brand-strong: #074570;
+  --color-surface: #fff;
+  --color-panel: #f3f9fc;
+  --color-line: #c0d5e2;
+  --color-control-line: #7998ac;
+  --color-leaf: #41652b;
+  --color-focus: #08669f;
+  --radius-control: 5px;
+  --radius-panel: 8px;
+}
+
+@layer base {
+  body {
+    @apply min-w-72 bg-panel font-sans text-sm text-ink antialiased;
+    background:
+      radial-gradient(ellipse at 88% 6%, #e5f2ce 0, transparent 39%),
+      radial-gradient(ellipse at 13% 0%, #a3d9f5 0, transparent 46%),
+      linear-gradient(155deg, #c8e7f4, #f3fafb 68%, #dbeef3);
+    min-height: 100svh;
+    color-scheme: light;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-focus;
+  }
+}
+
+@layer components {
+  .aero-window {
+    @apply overflow-hidden rounded-lg border border-white/90;
+    background: linear-gradient(135deg, #f6fcffdc, #b5dcecbe);
+    box-shadow: 0 0 0 1px #376a8b36, 0 18px 55px #1644602d;
+    -webkit-backdrop-filter: blur(10px) saturate(1.12);
+    backdrop-filter: blur(10px) saturate(1.12);
+  }
+
+  .aero-titlebar {
+    background: linear-gradient(180deg, #f4fcff8c 0%, #dff3fc68 48%, #a4d2e86b 50%, #e6f7fd40 100%);
+    box-shadow: inset 0 1px #fff;
+  }
+
+  .aero-logo {
+    background: linear-gradient(155deg, #5ccfe1 0%, #2c9cca 45%, #1379b2 49%, #185281 100%);
+    box-shadow: inset 0 1px #ffffffae, inset 0 -1px #164d80, 0 1px 4px #0b4e6d45;
+  }
+
+  .page-masthead {
+    --masthead-art: url("./assets/medical-masthead.webp");
+    --masthead-position: center 62%;
+    --glass-inset: clamp(0.75rem, 3vw, 2rem);
+    --glass-width: min(34rem, 68%, calc(100% - 2 * var(--glass-inset)));
+    --glass-height: 7rem;
+    --glass-top: calc((100% - var(--glass-height)) / 2);
+    --glass-radius: 0.85rem;
+    @apply relative isolate grid min-h-49 items-center overflow-hidden border-b border-line bg-[#c6eaf7];
+  }
+
+  .page-masthead,
+  .page-masthead__art {
+    background-image: var(--masthead-art);
+    background-position: var(--masthead-position);
+    background-size: cover;
+  }
+
+  .page-masthead__lens {
+    @apply pointer-events-none absolute inset-0;
+    /* Clip an aligned copy of the image to the glass. The optical filter only samples this layer. */
+    clip-path: inset(
+      var(--glass-top)
+      calc(100% - var(--glass-inset) - var(--glass-width))
+      var(--glass-top)
+      var(--glass-inset)
+      round var(--glass-radius)
+    );
+  }
+
+  .page-masthead__art {
+    @apply absolute inset-0;
+    filter: url("#praxis-image-refraction");
+  }
+
+  .page-masthead__glass {
+    @apply relative flex flex-col justify-center gap-1 border border-white/85 px-4 py-3 sm:px-6;
+    margin-inline-start: var(--glass-inset);
+    width: var(--glass-width);
+    min-height: var(--glass-height);
+    border-radius: var(--glass-radius);
+    background:
+      radial-gradient(ellipse at 80% -36%, #ffffffb0 0, transparent 63%),
+      linear-gradient(112deg, #f8fdffe6, #eefaffab 55%, #dff6ff38);
+    -webkit-backdrop-filter: blur(2px) saturate(1.16);
+    backdrop-filter: blur(2px) saturate(1.16);
+    box-shadow:
+      inset 0 1px #fff, inset 0 -3px 8px #ecfcffb3, inset -2px 0 6px #ffffff7d,
+      0 0 0 1px #22648542, 0 3px 12px #17536d27;
+    text-shadow: 0 1px #f3fcff;
+  }
+
+  .work-panel {
+    @apply overflow-hidden rounded-panel border border-line bg-surface;
+    box-shadow: 0 2px 5px #365c7210;
+  }
+
+  .panel-bar {
+    @apply border-b border-line bg-linear-to-b from-white to-panel;
+  }
+
+  .aero-button {
+    @apply inline-flex min-h-9 items-center justify-center gap-2 rounded-control border border-control-line px-3.5 py-1.5 text-center font-semibold text-ink;
+    background: linear-gradient(180deg, #fff, #f2f8fc 46%, #e1edf4 49%, #f4f9fc);
+    box-shadow: inset 0 1px #fff, 0 1px 2px #244e6a24;
+  }
+
+  .aero-button:hover:not(:disabled) {
+    background: linear-gradient(180deg, #fff, #e8f7ff 47%, #c9e8fa 50%, #eef9ff);
+  }
+
+  .aero-button--primary {
+    @apply border-brand-strong text-white;
+    background: linear-gradient(180deg, #217ba7, #0e6598 47%, #095883 50%, #0e628e);
+    box-shadow: inset 0 1px #a9e2f986, inset 0 -1px #073b642d, 0 1px 3px #0c4c7340;
+    text-shadow: 0 1px #053b65;
+  }
+
+  .aero-button--primary:hover:not(:disabled) {
+    background: linear-gradient(180deg, #1b709d, #0a5685 47%, #064c78 50%, #0c5b86);
+  }
+
+  .aero-button:disabled {
+    @apply cursor-not-allowed border-line bg-panel text-muted shadow-none;
+    background-image: none;
+    text-shadow: none;
+  }
+
+  .aero-input {
+    @apply block min-h-9 w-full rounded-control border border-control-line bg-surface px-3 py-2 text-sm leading-snug text-ink placeholder:text-muted;
+    box-shadow: inset 0 1px 2px #21415617;
+  }
+
+  .aero-input:disabled {
+    @apply border-line bg-panel text-muted;
+  }
+
+  @media (max-width: 40rem) {
+    .page-masthead {
+      --masthead-position: 80% 58%;
+      --glass-width: min(25rem, 76%, calc(100% - 2 * var(--glass-inset)));
+      --glass-height: 6.75rem;
+      min-height: 8.75rem;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .aero-window,
+    .page-masthead__glass {
+      @apply bg-panel;
+      background-image: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    .page-masthead__lens {
+      display: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .page-masthead,
+    .page-masthead__glass {
+      background: Canvas;
+    }
+
+    .page-masthead__lens {
+      display: none;
+    }
+  }
+}
