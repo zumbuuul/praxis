@@ -47,6 +47,10 @@ web_modules/
 # TypeScript cache
 *.tsbuildinfo
 
+# Python bytecode cache
+__pycache__/
+*.py[co]
+
 # Optional npm cache directory
 .npm
 
