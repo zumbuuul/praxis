@@ -6,7 +6,7 @@ type ModuleFormProps = {
   action: string;
   children: ReactNode;
   cancelTo?: string;
-  note?: string;
+  pending?: boolean;
   onSubmit?: (data: FormData) => void;
 };
 
@@ -15,12 +15,14 @@ export function ModuleForm({
   action,
   children,
   cancelTo,
+  pending = false,
   onSubmit,
 }: ModuleFormProps) {
   return (
     <form
       className="work-panel max-w-5xl"
       autoComplete="off"
+      aria-busy={pending}
       onSubmit={(event) => {
         event.preventDefault();
         onSubmit?.(new FormData(event.currentTarget));
@@ -43,7 +45,7 @@ export function ModuleForm({
           )}
           <button
             type="submit"
-            disabled={!onSubmit}
+            disabled={!onSubmit || pending}
             className="aero-button aero-button--primary"
           >
             {action}
