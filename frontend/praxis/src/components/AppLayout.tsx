@@ -1,4 +1,4 @@
-import { Cross, Stethoscope } from "lucide-react";
+import { Cross } from "lucide-react";
 import { Link, Outlet } from "react-router";
 
 export function AppLayout() {
@@ -18,15 +18,14 @@ export function AppLayout() {
               <Cross size={20} strokeWidth={2.5} aria-hidden="true" />
             </span>
             <span className="flex flex-col leading-tight">
-              <span className="text-xl font-semibold tracking-tight text-brand-strong">Praxis</span>
-              <span className="text-xs text-muted">Ambulantni informacioni sistem</span>
+              <span className="text-xl font-semibold tracking-tight text-brand-strong">
+                Praxis
+              </span>
+              <span className="text-xs text-muted">
+                Ambulantni informacioni sistem
+              </span>
             </span>
           </Link>
-
-          <span className="hidden items-center gap-2 text-[13px] font-semibold text-brand-strong sm:inline-flex">
-            <Stethoscope size={17} aria-hidden="true" />
-            Radni prostor lekara
-          </span>
         </header>
 
         <main
@@ -38,11 +37,35 @@ export function AppLayout() {
         </main>
       </div>
 
-      <svg className="pointer-events-none absolute" width="0" height="0" aria-hidden="true">
+      <svg
+        className="pointer-events-none absolute"
+        width="0"
+        height="0"
+        aria-hidden="true"
+      >
         <defs>
-          <filter id="praxis-image-refraction" x="-10%" y="-20%" width="120%" height="140%" colorInterpolationFilters="sRGB">
-            <feTurbulence type="fractalNoise" baseFrequency="0.014 0.028" numOctaves={1} seed={5} result="ripples" />
-            <feDisplacementMap in="SourceGraphic" in2="ripples" scale={24} xChannelSelector="R" yChannelSelector="G" />
+          <filter
+            id="praxis-image-refraction"
+            x="-10%"
+            y="-20%"
+            width="120%"
+            height="140%"
+            colorInterpolationFilters="sRGB"
+          >
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.014 0.028"
+              numOctaves={1}
+              seed={5}
+              result="ripples"
+            />
+            <feDisplacementMap
+              in="SourceGraphic"
+              in2="ripples"
+              scale={24}
+              xChannelSelector="R"
+              yChannelSelector="G"
+            />
           </filter>
         </defs>
       </svg>
