@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { ClipboardList, Search, UserPlus } from "lucide-react";
-import { Link } from "react-router";
+import { Link, useLoaderData } from "react-router";
+import type { loadPatients } from "../api/neo4j/patientRoutes";
 import { Page } from "../components/Page";
 import { formatBirthDate, patientSexLabels } from "../patients";
-import type { Patient } from "../patients";
 
 const columns = [
-  { title: "Broj kartona", className: "w-24 sm:w-32" },
   { title: "Ime i prezime" },
   { title: "Datum rođenja", className: "hidden sm:table-cell" },
   { title: "Pol", className: "hidden md:table-cell" },
@@ -23,12 +22,13 @@ function searchable(value: string) {
     .replaceAll("đ", "dj");
 }
 
-export function PatientsPage({ patients }: { patients: Patient[] }) {
+export function PatientsPage() {
+  const patients = useLoaderData<typeof loadPatients>();
   const [query, setQuery] = useState("");
   const terms = searchable(query).trim().split(/\s+/u).filter(Boolean);
   const visiblePatients = patients.filter(
-    ({ firstName, lastName, recordNumber }) => {
-      const text = searchable(`${firstName} ${lastName} ${recordNumber}`);
+    ({ details: { firstName, lastName } }) => {
+      const text = searchable(`${firstName} ${lastName}`);
       return terms.every((term) => text.includes(term));
     },
   );
@@ -48,7 +48,7 @@ export function PatientsPage({ patients }: { patients: Patient[] }) {
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Ime, prezime ili broj kartona"
+              placeholder="Ime ili prezime pacijenta"
               className="aero-input pl-9"
             />
           </label>
@@ -77,17 +77,14 @@ export function PatientsPage({ patients }: { patients: Patient[] }) {
             </tr>
           </thead>
           <tbody className="divide-y divide-line/70">
-            {visiblePatients.map((patient) => (
+            {visiblePatients.map(({ details: patient, href }) => (
               <tr
-                key={patient.id}
+                key={href}
                 className="hover:bg-panel focus-within:bg-panel"
               >
-                <td className="px-3 py-3 tabular-nums text-muted sm:px-4">
-                  {patient.recordNumber}
-                </td>
                 <th scope="row" className="px-3 py-1.5 sm:px-4">
                   <Link
-                    to={`/pacijenti/${patient.id}`}
+                    to={href}
                     className="block min-h-9 py-2 font-semibold wrap-anywhere text-brand hover:underline"
                   >
                     {patient.firstName} {patient.lastName}

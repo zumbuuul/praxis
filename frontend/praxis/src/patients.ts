@@ -12,11 +12,6 @@ export type PatientDetails = {
   phone: string;
 };
 
-export type Patient = PatientDetails & {
-  id: string;
-  recordNumber: string;
-};
-
 export function parseBirthDate(value: string) {
   const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
   if (!match) return null;

@@ -1,19 +1,22 @@
 import { useRef } from "react";
-import { useNavigate } from "react-router";
+import { useActionData, useNavigation, useOutletContext, useSubmit } from "react-router";
+import type { savePatientAction } from "../api/neo4j/patientRoutes";
 import { Field, ModuleForm } from "../components/ModuleForm";
 import { Page } from "../components/Page";
-import { parseBirthDate, patientSexLabels } from "../patients";
+import { formatBirthDate, parseBirthDate, patientSexLabels } from "../patients";
 import type { PatientDetails } from "../patients";
 
-export function NewPatientPage({
-  onCreate,
-}: {
-  onCreate: (details: PatientDetails) => string;
-}) {
-  const navigate = useNavigate();
+export function PatientFormPage() {
+  const patient = useOutletContext<PatientDetails | null>();
+  const submit = useSubmit();
+  const navigation = useNavigation();
+  const result = useActionData<typeof savePatientAction>();
   const birthDateInput = useRef<HTMLInputElement>(null);
+  const saving = navigation.state !== "idle";
 
   function savePatient(data: FormData) {
+    if (saving) return;
+
     const dateOfBirth = parseBirthDate(String(data.get("dateOfBirth")));
     if (!dateOfBirth) {
       birthDateInput.current?.setCustomValidity(
@@ -23,30 +26,34 @@ export function NewPatientPage({
       return;
     }
 
-    const patientId = onCreate({
+    const details: PatientDetails = {
       firstName: String(data.get("firstName")).trim(),
       lastName: String(data.get("lastName")).trim(),
       dateOfBirth,
       sex: String(data.get("sex")) as PatientDetails["sex"],
       phone: String(data.get("phone")).trim(),
-    });
+    };
 
-    void navigate(`/pacijenti/${patientId}`, { replace: true });
+    void submit(details, { method: "post", encType: "application/json", replace: true });
   }
 
   return (
-    <Page title="Novi pacijent">
+    <Page title={patient ? "Izmena kartona pacijenta" : "Novi pacijent"}>
       <ModuleForm
         title="Lični podaci pacijenta"
-        action="Sačuvaj pacijenta"
-        cancelTo="/"
+        action={saving ? "Čuvanje…" : patient ? "Sačuvaj izmene" : "Sačuvaj pacijenta"}
+        cancelTo={patient ? ".." : "/"}
+        pending={saving}
         onSubmit={savePatient}
       >
+        {result?.error && <p role="alert" className="text-sm text-red-800 sm:col-span-2">{result.error}</p>}
         <Field id="first-name" label="Ime">
           <input
             id="first-name"
             name="firstName"
             type="text"
+            defaultValue={patient?.firstName}
+            maxLength={100}
             required
             pattern={".*\\S.*"}
             className="aero-input"
@@ -57,6 +64,8 @@ export function NewPatientPage({
             id="last-name"
             name="lastName"
             type="text"
+            defaultValue={patient?.lastName}
+            maxLength={100}
             required
             pattern={".*\\S.*"}
             className="aero-input"
@@ -68,6 +77,7 @@ export function NewPatientPage({
             id="date-of-birth"
             name="dateOfBirth"
             type="text"
+            defaultValue={patient ? formatBirthDate(patient.dateOfBirth) : undefined}
             placeholder="DD/MM/GGGG"
             aria-describedby="birth-date-format"
             onInput={(event) => event.currentTarget.setCustomValidity("")}
@@ -83,7 +93,7 @@ export function NewPatientPage({
           <select
             id="sex"
             name="sex"
-            defaultValue=""
+            defaultValue={patient?.sex ?? ""}
             required
             className="aero-input"
           >
@@ -98,7 +108,7 @@ export function NewPatientPage({
           </select>
         </Field>
         <Field id="phone" label="Telefon" optional>
-          <input id="phone" name="phone" type="tel" className="aero-input" />
+          <input id="phone" name="phone" type="tel" defaultValue={patient?.phone} maxLength={64} className="aero-input" />
         </Field>
       </ModuleForm>
     </Page>
