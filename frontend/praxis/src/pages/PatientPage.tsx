@@ -1,33 +1,26 @@
 import { Activity, ArrowLeft, ArrowRight, Pill } from "lucide-react";
-import { Link, Outlet, useOutletContext, useParams } from "react-router";
+import { Form, Link, Outlet, useActionData, useLoaderData, useNavigation, useOutletContext, useParams } from "react-router";
+import type { deletePatientAction, loadPatient } from "../api/neo4j/patientRoutes";
 import { Page } from "../components/Page";
 import { formatBirthDate, patientSexLabels } from "../patients";
-import type { Patient } from "../patients";
+import type { PatientDetails } from "../patients";
 
 const patientActions = [
   { path: "terapija", title: "Provera terapije", description: "Unesite lekove za proveru interakcija.", icon: Pill },
   { path: "simptomi", title: "Simptomi i dijagnoze", description: "Unesite simptome za pretragu sličnih slučajeva.", icon: Activity },
 ];
 
-export function PatientRoute({ patients }: { patients: Patient[] }) {
+export function PatientRoute() {
+  const patient = useLoaderData<typeof loadPatient>();
   const { patientId } = useParams();
-  const patient = patients.find(({ id }) => id === patientId);
-
-  if (!patient) {
-    return (
-      <Page title="Karton nije dostupan">
-        <Link to="/" className="aero-button">Nazad na registar pacijenata</Link>
-      </Page>
-    );
-  }
-
-  return <Outlet key={patient.id} context={patient} />;
+  return <Outlet key={patientId} context={patient} />;
 }
 
 export function PatientPage() {
-  const patient = useOutletContext<Patient>();
+  const patient = useOutletContext<PatientDetails>();
+  const result = useActionData<typeof deletePatientAction>();
+  const navigation = useNavigation();
   const details = [
-    { label: "Broj kartona", value: patient.recordNumber },
     { label: "Datum rođenja", value: formatBirthDate(patient.dateOfBirth) },
     { label: "Pol", value: patientSexLabels[patient.sex] },
     { label: "Telefon", value: patient.phone || "—" },
@@ -47,7 +40,7 @@ export function PatientPage() {
         <h2 id="patient-name" className="panel-bar px-4 py-3 text-lg font-semibold wrap-anywhere sm:px-5">
           {patient.firstName} {patient.lastName}
         </h2>
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-4 p-4 sm:grid-cols-4 sm:p-5">
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-4 p-4 sm:grid-cols-3 sm:p-5">
           {details.map(({ label, value }) => (
             <div key={label} className="min-w-0">
               <dt className="text-xs font-medium text-muted">{label}</dt>
@@ -55,6 +48,22 @@ export function PatientPage() {
             </div>
           ))}
         </dl>
+        <div className="flex flex-wrap items-center gap-2 border-t border-line bg-panel px-4 py-3 sm:px-5">
+          <Link to="izmena" className="aero-button">Izmeni podatke</Link>
+          <Form
+            method="post"
+            onSubmit={(event) => {
+              if (!window.confirm(`Obrisati karton za pacijenta ${patient.firstName} ${patient.lastName}?`)) {
+                event.preventDefault();
+              }
+            }}
+          >
+            <button type="submit" disabled={navigation.state !== "idle"} className="aero-button">
+              Obriši karton
+            </button>
+          </Form>
+          {result?.error && <p role="alert" className="w-full text-sm text-red-800">{result.error}</p>}
+        </div>
       </section>
 
       <nav aria-label="Rad sa izabranim pacijentom" className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -80,11 +89,11 @@ export function PatientPage() {
 }
 
 export function PatientBackLink() {
-  const patient = useOutletContext<Patient>();
+  const patient = useOutletContext<PatientDetails>();
 
   return (
     <Link
-      to={`/pacijenti/${patient.id}`}
+      to=".."
       className="flex min-w-0 items-center gap-1.5 font-semibold text-brand hover:underline"
       aria-label={`Nazad na karton pacijenta ${patient.firstName} ${patient.lastName}`}
     >

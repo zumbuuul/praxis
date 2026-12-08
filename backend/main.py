@@ -1,6 +1,14 @@
 from fastapi import FastAPI
 
-app = FastAPI()
+from controllers.patients import router as patients_router
+from databases.NEO4JCONNECT import NEO4J_EXCEPTION_HANDLERS, neo4j_lifespan
+
+
+app = FastAPI(
+    lifespan=neo4j_lifespan,
+    exception_handlers=NEO4J_EXCEPTION_HANDLERS,
+)
+app.include_router(patients_router)
 
 
 @app.get("/")

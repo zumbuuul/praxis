@@ -1,45 +1,54 @@
-import { useState } from "react";
-import { Link, Route, Routes } from "react-router";
+import { createBrowserRouter, createRoutesFromElements, Link, Route } from "react-router";
+import { RouterProvider } from "react-router/dom";
+import { deletePatientAction, loadPatient, loadPatients, savePatientAction } from "./api/neo4j/patientRoutes";
 import { AppLayout } from "./components/AppLayout";
 import { Page } from "./components/Page";
-import { NewPatientPage } from "./pages/NewPatientPage";
+import { PatientFormPage } from "./pages/PatientFormPage";
+import { PatientLoadError } from "./pages/PatientLoadError";
 import { PatientPage, PatientRoute } from "./pages/PatientPage";
 import { PatientsPage } from "./pages/PatientsPage";
 import { SymptomsPage } from "./pages/SymptomsPage";
 import { TherapyPage } from "./pages/TherapyPage";
-import type { Patient, PatientDetails } from "./patients";
+
+function PatientLoading({ title }: { title: string }) {
+  return <Page title={title}><p role="status">Učitavanje…</p></Page>;
+}
+
+const router = createBrowserRouter(
+  createRoutesFromElements(
+    <Route element={<AppLayout />}>
+      <Route
+        index
+        element={<PatientsPage />}
+        loader={loadPatients}
+        hydrateFallbackElement={<PatientLoading title="Registar pacijenata" />}
+        errorElement={<PatientLoadError register />}
+      />
+      <Route path="pacijenti/novi" element={<PatientFormPage />} action={savePatientAction} />
+      <Route
+        path="pacijenti/:patientId"
+        element={<PatientRoute />}
+        loader={loadPatient}
+        hydrateFallbackElement={<PatientLoading title="Karton pacijenta" />}
+        errorElement={<PatientLoadError />}
+      >
+        <Route index element={<PatientPage />} action={deletePatientAction} />
+        <Route path="izmena" element={<PatientFormPage />} action={savePatientAction} />
+        <Route path="terapija" element={<TherapyPage />} />
+        <Route path="simptomi" element={<SymptomsPage />} />
+      </Route>
+      <Route
+        path="*"
+        element={
+          <Page title="Stranica nije pronađena">
+            <Link to="/" className="aero-button">Nazad na registar pacijenata</Link>
+          </Page>
+        }
+      />
+    </Route>,
+  ),
+);
 
 export default function App() {
-  const [patients, setPatients] = useState<Patient[]>([]);
-
-  function addPatient(details: PatientDetails) {
-    const id = crypto.getRandomValues(new Uint32Array(4)).join("-");
-    setPatients((current) => [
-      ...current,
-      { ...details, id, recordNumber: String(current.length + 1).padStart(4, "0") },
-    ]);
-    return id;
-  }
-
-  return (
-    <Routes>
-      <Route element={<AppLayout />}>
-        <Route index element={<PatientsPage patients={patients} />} />
-        <Route path="pacijenti/novi" element={<NewPatientPage onCreate={addPatient} />} />
-        <Route path="pacijenti/:patientId" element={<PatientRoute patients={patients} />}>
-          <Route index element={<PatientPage />} />
-          <Route path="terapija" element={<TherapyPage />} />
-          <Route path="simptomi" element={<SymptomsPage />} />
-        </Route>
-        <Route
-          path="*"
-          element={
-            <Page title="Stranica nije pronađena">
-              <Link to="/" className="aero-button">Nazad na registar pacijenata</Link>
-            </Page>
-          }
-        />
-      </Route>
-    </Routes>
-  );
+  return <RouterProvider router={router} />;
 }
