@@ -1,5 +1,5 @@
-import { redirect } from "react-router";
-import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
+import { matchPath, redirect } from "react-router";
+import type { ActionFunctionArgs, LoaderFunctionArgs, ShouldRevalidateFunctionArgs } from "react-router";
 import type { PatientDetails } from "../../patients";
 import {
   createPatient,
@@ -21,6 +21,13 @@ export async function loadPatients({ request }: LoaderFunctionArgs) {
 
 export function loadPatient({ params, request }: LoaderFunctionArgs) {
   return getPatient(params.patientId!, request.signal);
+}
+
+export function shouldRevalidatePatient({ currentUrl, nextUrl, defaultShouldRevalidate }: ShouldRevalidateFunctionArgs) {
+  if (currentUrl.pathname === nextUrl.pathname && matchPath("/pacijenti/:patientId/izvestaji", nextUrl.pathname)) {
+    return false;
+  }
+  return defaultShouldRevalidate;
 }
 
 export async function savePatientAction({ params, request }: ActionFunctionArgs) {

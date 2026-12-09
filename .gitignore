@@ -51,6 +51,9 @@ web_modules/
 __pycache__/
 *.py[co]
 
+# Generated patient PDFs
+/backend/.reports/
+
 # Optional npm cache directory
 .npm
 

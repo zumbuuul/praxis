@@ -1,4 +1,4 @@
-import { Activity, ArrowLeft, ArrowRight, Pill } from "lucide-react";
+import { Activity, ArrowLeft, ArrowRight, FileText, Pill } from "lucide-react";
 import { Form, Link, Outlet, useActionData, useLoaderData, useNavigation, useOutletContext, useParams } from "react-router";
 import type { deletePatientAction, loadPatient } from "../api/neo4j/patientRoutes";
 import { Page } from "../components/Page";
@@ -8,6 +8,7 @@ import type { PatientDetails } from "../patients";
 const patientActions = [
   { path: "terapija", title: "Provera terapije", description: "Unesite lekove za proveru interakcija.", icon: Pill },
   { path: "simptomi", title: "Simptomi i dijagnoze", description: "Unesite simptome za pretragu sličnih slučajeva.", icon: Activity },
+  { path: "izvestaji", title: "Izveštaji", description: "Generišite i preuzmite PDF izveštaje.", icon: FileText },
 ];
 
 export function PatientRoute() {
@@ -66,7 +67,7 @@ export function PatientPage() {
         </div>
       </section>
 
-      <nav aria-label="Rad sa izabranim pacijentom" className="mt-4 grid gap-3 sm:grid-cols-2">
+      <nav aria-label="Rad sa izabranim pacijentom" className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {patientActions.map(({ path, title, description, icon: Icon }) => (
           <Link
             key={path}
