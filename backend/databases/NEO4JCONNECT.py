@@ -48,8 +48,6 @@ async def _neo4j_unavailable(_request: Request, _error: Exception) -> JSONRespon
     )
 
 
-NEO4J_EXCEPTION_HANDLERS = {
-    ServiceUnavailable: _neo4j_unavailable,
-    SessionExpired: _neo4j_unavailable,
-    TransientError: _neo4j_unavailable,
-}
+def register_neo4j_exception_handlers(app: FastAPI) -> None:
+    for error in (ServiceUnavailable, SessionExpired, TransientError):
+        app.add_exception_handler(error, _neo4j_unavailable)

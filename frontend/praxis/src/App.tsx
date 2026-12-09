@@ -1,12 +1,14 @@
 import { createBrowserRouter, createRoutesFromElements, Link, Route } from "react-router";
 import { RouterProvider } from "react-router/dom";
-import { deletePatientAction, loadPatient, loadPatients, savePatientAction } from "./api/neo4j/patientRoutes";
+import { deletePatientAction, loadPatient, loadPatients, savePatientAction, shouldRevalidatePatient } from "./api/neo4j/patientRoutes";
+import { changeReportAction, loadReports } from "./api/redis/reportRoutes";
 import { AppLayout } from "./components/AppLayout";
 import { Page } from "./components/Page";
 import { PatientFormPage } from "./pages/PatientFormPage";
 import { PatientLoadError } from "./pages/PatientLoadError";
 import { PatientPage, PatientRoute } from "./pages/PatientPage";
 import { PatientsPage } from "./pages/PatientsPage";
+import { ReportsPage } from "./pages/ReportsPage";
 import { SymptomsPage } from "./pages/SymptomsPage";
 import { TherapyPage } from "./pages/TherapyPage";
 
@@ -29,6 +31,7 @@ const router = createBrowserRouter(
         path="pacijenti/:patientId"
         element={<PatientRoute />}
         loader={loadPatient}
+        shouldRevalidate={shouldRevalidatePatient}
         hydrateFallbackElement={<PatientLoading title="Karton pacijenta" />}
         errorElement={<PatientLoadError />}
       >
@@ -36,6 +39,7 @@ const router = createBrowserRouter(
         <Route path="izmena" element={<PatientFormPage />} action={savePatientAction} />
         <Route path="terapija" element={<TherapyPage />} />
         <Route path="simptomi" element={<SymptomsPage />} />
+        <Route path="izvestaji" element={<ReportsPage />} loader={loadReports} action={changeReportAction} />
       </Route>
       <Route
         path="*"
